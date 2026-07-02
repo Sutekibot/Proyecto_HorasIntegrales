@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Estudiante - Horas Integrales</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-[#131314] text-gray-900 dark:text-white h-screen flex overflow-hidden transition-colors duration-300">
+    <div id="mobile-overlay" class="fixed inset-0 bg-black/50 z-20 hidden md:hidden" onclick="toggleMenu()"></div>
+    <aside id="sidebar" class="fixed md:relative inset-y-0 left-0 w-64 shrink-0 bg-white dark:bg-[#1e1e20] border-r border-gray-200 dark:border-zinc-800 z-30 transform -translate-x-full md:translate-x-0 transition-transform duration-300 flex flex-col">
+        <div class="p-6 border-b border-gray-200 dark:border-zinc-800 flex flex-col items-center mt-2">
+            <img src="{{ url_for('static', filename='logo-cucei-udg-blanco.png') }}" alt="UDG CUCEI" class="h-12 w-auto object-contain invert dark:invert-0 transition-all duration-300 opacity-90 mb-4">
+            <h2 class="text-sm font-bold text-orange-600 dark:text-orange-500 uppercase tracking-widest text-center leading-tight">
+                Horas Integrales
+            </h2>
+        </div>
+        <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto no-scrollbar" id="nav-menu">
+            <button onclick="cambiarVista('dashboard', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-3 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 rounded-xl font-medium transition-colors focus:outline-none">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                Resumen de Horas
+            </button>
+            <button onclick="cambiarVista('subir', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-gray-600 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-[#2a2a2d] hover:text-gray-900 dark:hover:text-white rounded-xl font-medium transition-colors focus:outline-none">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                Subir Constancia
+            </button>
+        </nav>
+    </aside>
+    <div class="flex-1 flex flex-col overflow-hidden relative">
+        <header class="h-16 bg-white dark:bg-[#1e1e20] border-b border-gray-200 dark:border-zinc-800 flex items-center justify-between px-4 sm:px-6 z-10 shadow-sm">
+            <div class="flex items-center gap-4">
+                <button onclick="toggleMenu()" class="md:hidden text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+                <div class="hidden sm:flex items-center gap-4">
+                    <img src="{{ url_for('static', filename='UDG_logo.png') }}" alt="Logo CUCEI" class="h-8 w-auto object-contain transition-all duration-300">
+                    <div class="h-6 w-[2px] bg-gray-300 dark:bg-zinc-700"></div>
+                    <span class="text-gray-900 dark:text-white font-bold text-lg uppercase tracking-wider">Panel de Validación</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-4 sm:gap-6">
+                <div class="relative">
+                    <button onclick="toggleDropdown()" class="flex items-center gap-2 focus:outline-none group">
+                        <div class="h-9 w-9 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold shadow-md group-hover:bg-blue-700 transition-colors uppercase">
+                            {{ current_user.nombres[0] }}{{ current_user.apellidos[0] }}
+                        </div>
+                        <svg class="w-4 h-4 text-gray-500 dark:text-zinc-400 group-hover:text-gray-900 dark:group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div id="user-dropdown" class="hidden absolute right-0 mt-3 w-48 bg-white dark:bg-[#1e1e20] rounded-xl shadow-lg border border-gray-200 dark:border-zinc-800 py-2">
+                        <div class="px-4 py-2 border-b border-gray-100 dark:border-zinc-800/50 mb-1">
+                            <p class="text-sm font-semibold text-gray-900 dark:text-white">{{ current_user.nombres }} {{ current_user.apellidos }}</p>
+                            <p class="text-xs text-gray-500 dark:text-zinc-400 truncate">{{ current_user.codigo }}</p>
+                        </div>
+                        <a href="#" onclick="abrirModalPassword(); return false;" class="block px-4 py-2 text-sm text-gray-700 dark:text-zinc-300 hover:bg-gray-50 dark:hover:bg-[#2a2a2d] transition-colors">Cambiar contraseña</a>
+                        <a href="#" onclick="confirmarLogout(); return false;" class="block px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 font-medium transition-colors">Cerrar sesión</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-4 sm:p-8">
+            <div class="max-w-6xl mx-auto">
+                
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="mb-8">
+                        {% for category, message in messages %}
+                            {% if category == 'error' %}
+                                <div class="flash-alert bg-red-100 dark:bg-red-900/30 border border-red-500 text-red-700 dark:text-red-200 p-4 rounded-xl text-sm font-medium shadow-sm mb-2">
+                                    {{ message }}
+                                </div>
+                            {% else %}
+                                <div class="flash-alert bg-green-100 dark:bg-green-900/30 border border-green-500 text-green-700 dark:text-green-200 p-4 rounded-xl text-sm font-medium shadow-sm mb-2">
+                                    {{ message }}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+                <div id="vista-dashboard" class="space-y-8">
+                    <div class="bg-white dark:bg-[#1e1e20] p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-200 dark:border-zinc-800/80">
+                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">¡Hola, {{ current_user.nombres.split(' ')[0] }}!</h1>
+                        <p class="text-sm text-gray-500 dark:text-zinc-400 mt-1">Aquí puedes gestionar y consultar el estado de tus horas integrales.</p>
+                    </div>
+                    <section class="bg-white dark:bg-[#1e1e20] p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-200 dark:border-zinc-800/80">
+                        <div class="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                                    <svg class="w-5 h-5 text-orange-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"></path></svg>
+                                    Progreso General
+                                </h3>
+                                <p class="text-sm text-gray-500 dark:text-zinc-400 mt-1">Meta institucional: 64 Horas</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-3xl font-black text-blue-600 dark:text-blue-500">{{ horas_aprobadas }}</span>
+                                <span class="text-sm font-semibold text-gray-500 dark:text-zinc-400">/ 64 hrs aprobadas</span>
+                            </div>
+                        </div>
+                        <div class="w-full bg-gray-100 dark:bg-[#131314] rounded-full h-4 mb-4 overflow-hidden border border-gray-200 dark:border-zinc-800 inset-shadow">
+                            <div class="bg-gradient-to-r from-blue-500 to-blue-600 h-4 rounded-full transition-all duration-1000 ease-out relative" style="width: {{ porcentaje }}%">
+                                <div class="absolute inset-0 bg-white/20 w-full h-full"></div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4 mt-6 text-center divide-x divide-gray-200 dark:divide-zinc-800">
+                            <div>
+                                <p class="text-xs font-semibold text-gray-500 dark:text-zinc-400 uppercase tracking-wide">Aprobadas</p>
+                                <p class="text-lg font-bold text-green-600 dark:text-green-400 mt-1">{{ horas_aprobadas }} hrs</p>
+                            </div>
+                            <div>
+                                <p class="text-xs font-semibold text-gray-500 dark:text-zinc-400 uppercase tracking-wide">En Revisión</p>
+                                <p class="text-lg font-bold text-orange-500 dark:text-orange-400 mt-1">{{ horas_revision }} hrs</p>
+                            </div>
+                            <div>
+                                <p class="text-xs font-semibold text-gray-500 dark:text-zinc-400 uppercase tracking-wide">Restantes</p>
+                                <p class="text-lg font-bold text-gray-800 dark:text-zinc-200 mt-1">{{ horas_restantes }} hrs</p>
+                            </div>
+                        </div>
+                    </section>
+                    <section>
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-bold text-gray-900 dark:text-white">Mis Constancias</h3>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {% if registros %}
+                                {% for registro in registros %}
+                                    <div class="bg-white dark:bg-[#1e1e20] rounded-2xl shadow-sm border border-gray-200 dark:border-zinc-800/80 overflow-hidden group transition-colors flex flex-col
+                                        {% if registro.estado == 'aprobado' %} hover:border-green-500 dark:hover:border-green-500
+                                        {% elif registro.estado == 'pendiente' %} hover:border-yellow-500 dark:hover:border-yellow-500
+                                        {% else %} hover:border-red-500 dark:hover:border-red-500 {% endif %}">
+                                        
+                                        <div class="h-32 bg-gray-50 dark:bg-[#131314] border-b border-gray-100 dark:border-zinc-800/50 flex shrink-0 items-center justify-center relative">
+                                            <svg class="w-12 h-12 text-gray-300 dark:text-zinc-700 transition-colors
+                                                {% if registro.estado == 'aprobado' %} group-hover:text-green-400
+                                                {% elif registro.estado == 'pendiente' %} group-hover:text-yellow-400
+                                                {% else %} group-hover:text-red-400 {% endif %}" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"></path></svg>
+                                            <button type="button" onclick="abrirPrevisualizacion('{{ url_for('static', filename='uploads/' ~ registro.archivo_nombre_seguro) }}', '{{ registro.nombre_actividad }}')" class="absolute inset-0 w-full h-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity focus:outline-none cursor-pointer">
+                                                <span class="bg-white text-gray-900 text-xs font-bold px-3 py-1.5 rounded-lg shadow-lg">Ver Archivo</span>
+                                            </button>
+                                        </div>
+                                        <div class="p-5 flex flex-col flex-1">
+                                            <div class="flex justify-between items-start mb-2">
+                                                <h4 class="font-bold text-sm text-gray-900 dark:text-white truncate pr-2" title="{{ registro.nombre_actividad }}">{{ registro.nombre_actividad }}</h4>
+                                                {% if registro.estado == 'aprobado' %}
+                                                    <span class="shrink-0 inline-flex items-center gap-1.5 py-1 px-2 rounded-md text-[10px] font-bold bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800/50">
+                                                        <div class="w-1.5 h-1.5 rounded-full bg-green-500"></div> Aprobado
+                                                    </span>
+                                                {% elif registro.estado == 'pendiente' %}
+                                                    <span class="shrink-0 inline-flex items-center gap-1.5 py-1 px-2 rounded-md text-[10px] font-bold bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-500 border border-yellow-200 dark:border-yellow-800/50">
+                                                        <div class="w-1.5 h-1.5 rounded-full bg-yellow-500"></div> En Revisión
+                                                    </span>
+                                                {% else %}
+                                                    <span class="shrink-0 inline-flex items-center gap-1.5 py-1 px-2 rounded-md text-[10px] font-bold bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800/50">
+                                                        <div class="w-1.5 h-1.5 rounded-full bg-red-500"></div> Rechazado
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                            <p class="text-xs text-gray-500 dark:text-zinc-400 mb-4">
+                                                Subido el {{ registro.fecha_solicitud.strftime('%d/%m/%Y') if registro.fecha_solicitud else 'N/A' }}
+                                            </p>
+                                            {% if registro.comentario_admin %}
+                                            <div class="mb-4 p-3 bg-gray-50 dark:bg-[#131314] rounded-lg border border-gray-200 dark:border-zinc-800/80">
+                                                <span class="text-[10px] font-bold uppercase tracking-wider block mb-1 
+                                                    {% if registro.estado == 'rechazado' %}text-red-600 dark:text-red-500
+                                                    {% else %}text-gray-500 dark:text-zinc-400{% endif %}">
+                                                    Nota del Revisor:
+                                                </span>
+                                                <p class="text-xs text-gray-700 dark:text-zinc-300">{{ registro.comentario_admin }}</p>
+                                            </div>
+                                            {% endif %}
+                                            <div class="flex justify-between items-end mt-auto pt-2 border-t border-gray-100 dark:border-zinc-800/50">
+                                                <div>
+                                                    <span class="font-medium text-xs text-gray-700 dark:text-zinc-300 block mb-0.5">Horas solicitadas:</span>
+                                                    <span class="font-bold text-sm {% if registro.estado == 'aprobado' %}text-green-600 dark:text-green-400{% else %}text-gray-900 dark:text-white{% endif %}">
+                                                        {{ registro.horas_solicitadas }} hrs
+                                                    </span>
+                                                </div>
+                                                {% if registro.estado != 'aprobado' %}
+                                                <form id="form-delete-{{ registro.id }}" method="POST" action="{{ url_for('student.eliminar_constancia', id=registro.id) }}" class="m-0 p-0">
+                                                    <button type="button" onclick="confirmarEliminacion('form-delete-{{ registro.id }}')" class="p-2 text-gray-400 hover:text-red-600 dark:text-zinc-500 dark:hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors focus:outline-none" title="Eliminar archivo">
+                                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                                    </button>
+                                                </form>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="col-span-1 sm:col-span-2 lg:col-span-3 py-12 text-center bg-white dark:bg-[#1e1e20] rounded-2xl border border-dashed border-gray-300 dark:border-zinc-700">
+                                    <p class="text-sm font-medium text-gray-500 dark:text-zinc-400">Aún no has subido ninguna constancia a tu expediente.</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </section>
+                </div>
+                <div id="vista-subir" class="hidden">
+                    <div class="max-w-2xl mx-auto bg-white dark:bg-[#1e1e20] p-8 sm:p-10 rounded-2xl shadow-xl border border-gray-200 dark:border-zinc-800/80">
+                        <div class="flex items-center gap-4 mb-6 pb-6 border-b border-gray-200 dark:border-zinc-800">
+                            <div class="h-12 w-12 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center text-blue-600 dark:text-blue-500 shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                            </div>
+                            <div>
+                                <h2 class="text-xl font-bold text-gray-900 dark:text-white">Subir Nueva Constancia</h2>
+                                <p class="text-xs text-gray-500 dark:text-zinc-400 mt-1">Completa los datos para enviar tu documento a revisión institucional.</p>
+                            </div>
+                        </div>
+                        <form method="POST" action="{{ url_for('student.panel') }}" enctype="multipart/form-data" class="space-y-5">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-semibold text-gray-700 dark:text-zinc-300 mb-1.5">Nombre de la Actividad</label>
+                                    <input type="text" name="nombre_actividad" placeholder="Ej. Congreso Anual de Ciberseguridad" required
+                                           class="w-full px-4 py-2.5 bg-gray-50 dark:bg-[#131314] border border-gray-300 dark:border-zinc-700 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 dark:focus:ring-blue-500 transition-all">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 dark:text-zinc-300 mb-1.5">Horas a Liberar</label>
+                                    <input type="number" name="horas_solicitadas" min="1" max="64" placeholder="Ej. 10" required
+                                           class="w-full px-4 py-2.5 bg-gray-50 dark:bg-[#131314] border border-gray-300 dark:border-zinc-700 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 dark:focus:ring-blue-500 transition-all">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 dark:text-zinc-300 mb-1.5">Descripción o Comentarios Adicionales <span class="text-gray-400 font-normal">(Opcional)</span></label>
+                                <textarea name="descripcion" rows="3" placeholder="Describe brevemente de qué trata este documento para ayudar al revisor..."
+                                          class="w-full px-4 py-2.5 bg-gray-50 dark:bg-[#131314] border border-gray-300 dark:border-zinc-700 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 dark:focus:ring-blue-500 transition-all resize-none"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 dark:text-zinc-300 mb-1.5">Archivo Evidencia (Solo PDF)</label>
+                                <input type="file" name="evidencia_pdf" accept=".pdf" required
+                                       class="w-full text-sm text-gray-500 dark:text-zinc-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-blue-900/20 dark:file:text-blue-400 dark:hover:file:bg-blue-900/40 cursor-pointer border border-dashed border-gray-300 dark:border-zinc-700 rounded-lg bg-gray-50 dark:bg-[#131314] p-2 transition-all">
+                            </div>
+                            <div class="pt-4 mt-6 border-t border-gray-200 dark:border-zinc-800">
+                                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 shadow-md">
+                                    Enviar Documento a Revisión
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="h-12"></div>
+            </div>
+        </main>
+    </div>
+    {% include 'modals_student.html' %}
+    <script>
+        const LOGOUT_URL = "{{ url_for('auth.logout') }}";
+    </script>
+    <script src="{{ url_for('static', filename='js/student.js') }}"></script>
+</body>
+</html>

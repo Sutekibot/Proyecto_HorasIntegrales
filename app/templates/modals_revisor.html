@@ -1,0 +1,102 @@
+<div id="pdf-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/80 backdrop-blur-sm transition-opacity">
+    <div class="bg-white dark:bg-[#1e1e20] w-11/12 max-w-5xl h-[85vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-gray-200 dark:border-zinc-800">
+        <div class="flex justify-between items-center p-4 border-b border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-[#131314]">
+            <h3 id="modal-title" class="text-lg font-bold text-gray-900 dark:text-white truncate pr-4">Visor de Documento</h3>
+            <button onclick="cerrarPrevisualizacion()" class="text-gray-500 hover:text-red-500 dark:text-zinc-400 dark:hover:text-red-400 transition-colors focus:outline-none">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <div class="flex-1 bg-gray-200 dark:bg-[#0a0a0a] w-full h-full relative">
+            <iframe id="pdf-viewer" class="w-full h-full absolute inset-0" src="" frameborder="0"></iframe>
+        </div>
+    </div>
+</div>
+
+<div id="evaluacion-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/80 backdrop-blur-sm transition-opacity">
+    <div class="bg-white dark:bg-[#1e1e20] w-11/12 max-w-lg rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-gray-200 dark:border-zinc-800 p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white">Dictaminar Solicitud</h3>
+            <button onclick="cerrarModalEvaluacion()" class="text-gray-500 hover:text-red-500 dark:text-zinc-400 dark:hover:text-red-400 transition-colors focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        
+        <div class="mb-6 bg-gray-50 dark:bg-[#131314] p-5 rounded-xl border border-gray-200 dark:border-zinc-800 space-y-3">
+            <p id="eval-alumno" class="text-sm font-bold text-gray-900 dark:text-white"></p>
+            <p id="eval-titulo" class="text-sm text-gray-700 dark:text-zinc-300 font-medium"></p>
+            <p id="eval-horas" class="text-sm font-semibold text-blue-600 dark:text-blue-400"></p>
+            <div>
+                <h4 class="text-[10px] uppercase font-bold text-gray-500 dark:text-zinc-400 tracking-wider mb-2">Descripción del Alumno:</h4>
+                <div id="eval-desc" class="text-sm text-gray-600 dark:text-zinc-300 p-4 bg-white dark:bg-[#1e1e20] rounded-lg border border-gray-200 dark:border-zinc-800 max-h-[150px] overflow-y-auto"></div>
+            </div>
+        </div>
+
+        <form id="form-evaluacion" method="POST" action="">
+            <div class="mb-5">
+                <label class="block text-sm font-semibold text-gray-700 dark:text-zinc-300 mb-1.5">Comentarios del Revisor <span class="text-gray-400 font-normal">(Opcional)</span></label>
+                <textarea name="comentario_admin" rows="3" placeholder="Escribe alguna observación o justificación del rechazo..."
+                          class="w-full px-4 py-2.5 bg-gray-50 dark:bg-[#131314] border border-gray-300 dark:border-zinc-700 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-orange-600 dark:focus:ring-orange-500 transition-all resize-none"></textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 pt-2 border-t border-gray-200 dark:border-zinc-800">
+                <button type="submit" name="accion" value="rechazar" class="w-full sm:w-1/2 bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-400 hover:bg-red-200 dark:hover:bg-red-900/40 border border-red-200 dark:border-red-800/50 font-bold py-2.5 px-4 rounded-lg transition duration-200">
+                    Rechazar
+                </button>
+                <button type="submit" name="accion" value="aprobar" class="w-full sm:w-1/2 bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 px-4 rounded-lg transition duration-200 shadow-md">
+                    Aprobar Horas
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="password-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/80 backdrop-blur-sm transition-opacity">
+    <div class="bg-white dark:bg-[#1e1e20] w-11/12 max-w-md rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-gray-200 dark:border-zinc-800 p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-lg font-bold text-gray-900 dark:text-white">Cambiar Contraseña</h3>
+            <button onclick="cerrarModalPassword()" class="text-gray-500 hover:text-red-500 dark:text-zinc-400 dark:hover:text-red-400 transition-colors focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <form method="POST" action="{{ url_for('revisor.cambiar_password') }}" class="space-y-4">
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 dark:text-zinc-300 mb-1.5">Contraseña Actual</label>
+                <input type="password" name="password_actual" required 
+                       class="w-full px-4 py-2.5 bg-gray-50 dark:bg-[#131314] border border-gray-300 dark:border-zinc-700 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-orange-600 dark:focus:ring-orange-500 transition-all">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 dark:text-zinc-300 mb-1.5">Nueva Contraseña</label>
+                <input type="password" name="password_nueva" required minlength="8" 
+                       class="w-full px-4 py-2.5 bg-gray-50 dark:bg-[#131314] border border-gray-300 dark:border-zinc-700 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-orange-600 dark:focus:ring-orange-500 transition-all">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 dark:text-zinc-300 mb-1.5">Confirmar Nueva Contraseña</label>
+                <input type="password" name="password_confirmar" required minlength="8" 
+                       class="w-full px-4 py-2.5 bg-gray-50 dark:bg-[#131314] border border-gray-300 dark:border-zinc-700 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-orange-600 dark:focus:ring-orange-500 transition-all">
+            </div>
+            <div class="pt-4 mt-2 border-t border-gray-200 dark:border-zinc-800">
+                <button type="submit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 px-4 rounded-lg transition duration-200 shadow-md">
+                    Actualizar Contraseña
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="logout-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/80 backdrop-blur-sm transition-opacity">
+    <div class="bg-white dark:bg-[#1e1e20] w-11/12 max-w-md rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-gray-200 dark:border-zinc-800 p-6 text-center">
+        <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 dark:bg-red-900/30 mb-4">
+            <svg class="h-6 w-6 text-red-600 dark:text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+        </div>
+        <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Cerrar Sesión</h3>
+        <p class="text-sm text-gray-500 dark:text-zinc-400 mb-6">¿Estás seguro de que deseas salir del panel de administración?</p>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button onclick="cerrarModalLogout()" class="w-full sm:w-auto px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-[#2a2a2d] dark:hover:bg-zinc-700 text-gray-800 dark:text-white text-sm font-semibold rounded-lg transition-colors focus:outline-none">
+                Cancelar
+            </button>
+            <a href="{{ url_for('auth.logout') }}" class="w-full sm:w-auto px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-lg shadow-md transition-colors text-center inline-block">
+                Sí, salir
+            </a>
+        </div>
+    </div>
+</div>
